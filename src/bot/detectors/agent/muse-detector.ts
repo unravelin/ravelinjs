@@ -15,7 +15,7 @@
  *
  */
 
-import { readUnmaskedRenderer } from '../utils';
+import { readUnmaskedRenderer } from '../utils.ts';
 
 /** Minimum Chrome major version for the cloud host (see clause 2). */
 const CHROME_CLOUD_MIN = 139;
