@@ -86,34 +86,26 @@ export default class MuseDetector implements detection.Detector {
   }
 
   /**
-   * Whether `name` resolves to an own accessor with the password-manager shape.
-   * Mirrors the reference reader: walk up to four prototypes, take the first
-   * descriptor found, and require it to be own (depth 0).
+   * Whether `name` is an own accessor on `owner` with the password-manager
+   * shape. Only own properties count: native methods live on the prototype, so
+   * an inherited descriptor is never the 1Password patch.
    */
   private _isPatchedAccessor(owner: unknown, name: string): boolean {
-    let target = owner as object | null;
-    for (let depth = 0; target && depth < 4; depth++, target = Object.getPrototypeOf(target)) {
-      let descriptor: PropertyDescriptor | undefined;
-      try {
-        descriptor = Object.getOwnPropertyDescriptor(target, name);
-      } catch {
-        return false;
-      }
-
-      if (descriptor) {
-        const accessor = !('value' in descriptor);
-        return (
-          depth === 0 &&
-          accessor &&
-          descriptor.configurable === false &&
-          descriptor.enumerable === true &&
-          typeof descriptor.get === 'function' &&
-          typeof descriptor.set === 'function'
-        );
-      }
+    let descriptor: PropertyDescriptor | undefined;
+    try {
+      descriptor = Object.getOwnPropertyDescriptor(owner, name);
+    } catch {
+      return false;
     }
 
-    return false;
+    return (
+      !!descriptor &&
+      !('value' in descriptor) &&
+      descriptor.configurable === false &&
+      descriptor.enumerable === true &&
+      typeof descriptor.get === 'function' &&
+      typeof descriptor.set === 'function'
+    );
   }
 
   /** Clause 2: a Linux x86_64 host running Chrome 139 or later. */
