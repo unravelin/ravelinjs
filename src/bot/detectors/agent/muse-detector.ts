@@ -87,8 +87,7 @@ export default class MuseDetector implements detection.Detector {
 
   /**
    * Whether `name` is an own accessor on `owner` with the password-manager
-   * shape. Only own properties count: native methods live on the prototype, so
-   * an inherited descriptor is never the 1Password patch.
+   * shape. Native methods are inherited, so the patch is always own.
    */
   private _isPatchedAccessor(owner: unknown, name: string): boolean {
     let descriptor: PropertyDescriptor | undefined;
