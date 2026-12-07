@@ -8,6 +8,7 @@
     "lib": ["es2022", "dom"],
     "module": "preserve",
     "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
     "strictNullChecks": true,
     "strictBindCallApply": true,
     "noUnusedParameters": true,
