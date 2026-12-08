@@ -1,9 +1,23 @@
+// Since the readUnmaskedRenderer function is called multiple times in different
+// detectors, cache the result for re-use.
+const rendererCache = new WeakMap<object, string | null>();
+
 /**
  * The unmasked WebGL renderer string, or `null` when WebGL or the debug
- * extension is unavailable or reading it throws. Creates one context and lets
- * it go. Only called once the cheaper clauses already hold.
+ * extension is unavailable or reading it throws. Computed at most once per
+ * environment; later calls return the cached value.
  */
 export function readUnmaskedRenderer(env: detection.Environment): string | null {
+  if (rendererCache.has(env)) {
+    return rendererCache.get(env) as string | null;
+  }
+
+  const renderer = readUnmaskedRendererUncached(env);
+  rendererCache.set(env, renderer);
+  return renderer;
+}
+
+function readUnmaskedRendererUncached(env: detection.Environment): string | null {
   const doc = env.document;
   if (typeof doc?.createElement !== 'function') {
     return null;
